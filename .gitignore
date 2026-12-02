@@ -14,3 +14,23 @@ Thumbs.db
 
 # build artifacts
 *.zip
+
+# macOS signing output (including the old in-repo build directory)
+signed-build/
+*.app/
+*.systemextension/
+host.entitlements
+provider.entitlements
+
+# Local provisioning, certificates, and private signing material
+*.provisionprofile
+*.mobileprovision
+*.p12
+*.pfx
+*.p8
+*.pem
+*.key
+*.cer
+*.crt
+*.keychain
+*.keychain-db

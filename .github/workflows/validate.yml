@@ -6,11 +6,16 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
   parse:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Required files
         shell: pwsh
@@ -47,3 +52,17 @@ jobs:
           Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
           $r = @(Invoke-ScriptAnalyzer -Path scripts -Recurse -Severity Error)
           if ($r.Count -gt 0) { $r | Format-Table | Out-String | Write-Host }
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.9'
+      - name: Offline macOS tests
+        run: python3 -B tests/test-macos.py
+      - name: Compile macOS content filter and host
+        run: python3 macos/firewall/build.py "$RUNNER_TEMP/firewall-build"

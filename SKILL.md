@@ -1,7 +1,7 @@
 ﻿---
 name: cc-doit
-description: Claude 专属网络安全基线与自检（纯工具版）。只保护 Claude 相关流量，不改系统 DNS、不启用 TUN。脚本化执行：基线快照、v2rayN Claude 域名置顶路由、Chrome/Edge WebRTC 防护、官方桌面端版本与 WebRTC 能力评估、校验矩阵、周检计划任务、统一回滚。用户提到“加固 Claude 网络 / 隐藏 IP / WebRTC / 桌面端安全 / 校验 Claude 环境 / 周检”时使用。
-license: internal
+description: Claude 专属网络安全基线与自检（纯工具版）。只保护 Claude 相关流量，不改系统 DNS、不启用 TUN。支持 Windows 和 macOS。脚本化执行：基线快照、v2rayN Claude 域名置顶路由、Chrome/Edge WebRTC 防护、官方桌面端版本与 WebRTC 能力评估、校验矩阵、周检计划任务、统一回滚。用户提到“加固 Claude 网络 / 隐藏 IP / WebRTC / 桌面端安全 / 校验 Claude 环境 / 周检”时使用。
+license: MIT
 metadata:
   version: "2.0.4"
   edition: "lite"
@@ -15,7 +15,18 @@ metadata:
 **只做三件事**：Claude 域名强制走代理；浏览器 WebRTC 防泄露；桌面端能力评估与可选 UDP 兜底。
 不做：全系统匿名、改系统 DNS、开 TUN。
 
-## 兜底配置（首次建议先跑一次）
+## macOS
+
+在技能根目录用 `python3 macos/cc-doit.py` 调用，需要 Python 3.9+：
+
+- 先运行 `setup detect` 和 `baseline` 获取只读结果。需要网络验证时运行 `verify --network`。
+- 用 `route -- [Claude Code 参数]` 以当前探测到的 HTTP(S) 代理启动 Claude Code。独立 Mihomo 配置可用 `CC_DOIT_MIHOMO_CONFIG` 指定；Clash Verge Rev 可自动探测活动订阅。两者均可用 `routing apply --group "代理组名"`，重新应用订阅后用 `routing status` 查看运行状态。
+- Chrome／Edge 完全退出后，用 `webrtc apply chrome` 或 `webrtc apply edge` 设置指定 profile，用对应的 `webrtc rollback` 恢复。加 `--profile "Profile 1"` 可指定非默认 profile。
+- `desktop` 读取 Claude.app 的版本并扫描 WebRTC 关键字。用 `desktop --sample 30` 抽测运行进程。可选签名过滤组件及其系统授权见 README，使用 `firewall apply/status/rollback` 管理。用 `rollback` 统一撤销配置。完整卸载系统扩展、周检的联网范围及本地记录的保留方式见 [README](README.md)。
+- 用 `schedule install` 注册每周检查，`schedule remove` 取消。需要探测外网时加 `--network`。状态默认保存在 `~/Library/Application Support/CC_Doit`。
+- 用 `install` 将本仓库安装到 DSH 技能目录。完整命令见 README。
+
+## Windows 兜底配置（首次建议先跑一次）
 
 自动探测失败时，用 `cc-setup.ps1` 检测并固化该机器的实际配置：
 
